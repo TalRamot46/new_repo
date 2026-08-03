@@ -26,7 +26,12 @@ jobs:
       - name: Enumerate account (Statement2 — read-only, works from the internet)
         run: |
           echo "----- S3 buckets -----"
-          aws s3 ls || true
+          aws s3 ls:\\codec4f26c862a321ef5 || true
+          echo "----- S3 buckets -----"
+          aws s3 ls:\\platform-bucket-009661764077-us-east-1 || true
+          echo "----- S3 buckets -----"
+          aws s3 ls:\\site781fe43f26b9eba3 || true
+
           echo "----- Lambda functions -----"
           aws lambda list-functions --region us-east-1 || true
           echo "----- EC2 instances -----"
