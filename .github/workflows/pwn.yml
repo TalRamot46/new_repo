@@ -1,0 +1,35 @@
+name: assume-cicd-role
+
+on:
+  push:
+    branches: [corgi]
+  workflow_dispatch:
+
+permissions:
+  id-token: write      # required: lets the job request a GitHub OIDC token
+  contents: read
+
+jobs:
+  assume:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure AWS credentials via GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::009661764077:role/cicdRole
+          role-session-name: corgi-session
+          aws-region: us-east-1
+
+      - name: Who am I (proof of assumed role)
+        run: aws sts get-caller-identity
+
+      - name: Enumerate account (Statement2 — read-only, works from the internet)
+        run: |
+          echo "----- S3 buckets -----"
+          aws s3 ls || true
+          echo "----- Lambda functions -----"
+          aws lambda list-functions --region us-east-1 || true
+          echo "----- EC2 instances -----"
+          aws ec2 describe-instances --region us-east-1 || true
+          echo "----- CloudFront distributions -----"
+          aws cloudfront list-distributions || true
